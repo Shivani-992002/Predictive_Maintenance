@@ -1,0 +1,60 @@
+<div class="alerts-wrapper">
+  <header class="alerts-header">
+    <div class="header-left">
+      <h2>Alert Monitoring</h2>
+      <p>Tracking high-priority system criticalities and predictive maintenance logs</p>
+    </div>
+  </header>
+
+  <div class="alerts-container">
+    <div class="alerts-table-wrapper" *ngIf="alerts$ | async as alerts">
+      <table class="alerts-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Type</th>
+            <th>Asset</th>
+            <th>Description</th>
+            <th>Timestamp</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let alert of alerts" [ngClass]="alert.status.toLowerCase()">
+            <td><span class="id-tag">#{{ alert.id }}</span></td>
+            <td>
+              <span class="severity-badge" [ngClass]="getSeverityClass(alert.severity)">
+                {{ alert.severity }}
+              </span>
+            </td>
+            <td><strong>{{ alert.equipmentName }}</strong></td>
+            <td class="msg-cell">{{ alert.message }}</td>
+            <td class="time-cell">{{ alert.timestamp | date:'short' }}</td>
+            <td>
+              <div class="action-cell">
+                <button class="btn-sm btn-action" 
+                        *ngIf="alert.status === 'Active'" 
+                        (click)="acknowledge(alert.id)">
+                  Acknowledge
+                </button>
+                <button class="btn-sm btn-action primary" 
+                        *ngIf="alert.status === 'Acknowledged'" 
+                        (click)="scheduleRepair(alert.id)">
+                  Schedule Repair
+                </button>
+                <button class="btn-sm btn-action success" 
+                        *ngIf="alert.status === 'Scheduled'" 
+                        (click)="completeRepair(alert.id)">
+                  Complete Repair
+                </button>
+                <span class="status-indicator" *ngIf="alert.status === 'Resolved'">
+                  Resolved
+                </span>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

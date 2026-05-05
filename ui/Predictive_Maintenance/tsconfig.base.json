@@ -1,0 +1,27 @@
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    "rootDir": ".",
+    "sourceMap": true,
+    "declaration": false,
+    "moduleResolution": "node",
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true,
+    "importHelpers": true,
+    "target": "es2015",
+    "module": "esnext",
+    "lib": ["es2020", "dom"],
+    "skipLibCheck": true,
+    "skipDefaultLibCheck": true,
+    "baseUrl": ".",
+    "paths": {
+      "@pm-monorepo/login": ["libs/modules/login/src/index.ts"],
+      "@pm-monorepo/dashboard": ["libs/modules/dashboard/src/index.ts"],
+      "@pm-monorepo/data-access": ["libs/shared/data-access/src/index.ts"],
+      "@pm-monorepo/assets": ["libs/modules/assets/src/index.ts"],
+      "@pm-monorepo/analytics": ["libs/modules/analytics/src/index.ts"],
+      "@pm-monorepo/alerts": ["libs/modules/alerts/src/index.ts"]
+    }
+  },
+  "exclude": ["node_modules", "tmp"]
+}

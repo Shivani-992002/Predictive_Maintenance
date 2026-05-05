@@ -1,0 +1,161 @@
+<div class="dashboard-wrapper">
+  <header class="dashboard-header">
+    <div class="header-left">
+      <h2>Predictive Insights</h2>
+      <p>Tailored monitoring for your industrial role</p>
+    </div>
+    
+    <div class="header-right">
+      <!-- Persona Switcher Tabs (Only visible if not locked - e.g. for Admins) -->
+      <div class="persona-tabs" *ngIf="!personaService.isPersonaLocked">
+        <button [class.active]="personaService.currentPersona === 'maintenance'" (click)="setPersona('maintenance')">Maintenance</button>
+        <button [class.active]="personaService.currentPersona === 'production'" (click)="setPersona('production')">Production</button>
+        <button [class.active]="personaService.currentPersona === 'executive'" (click)="setPersona('executive')">Executive</button>
+      </div>
+
+      <!-- Notification Bell -->
+      <div class="notification-area" (click)="toggleSidebar()">
+        <button class="bell-btn" [class.has-alerts]="(activeAlertsCount$ | async) ?? 0 > 0">
+          🔔
+          <span class="badge" *ngIf="(activeAlertsCount$ | async) ?? 0 > 0">{{ activeAlertsCount$ | async }}</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Summary Cards (Contextual) -->
+  <div class="kpi-grid" *ngIf="stats$ | async as stats">
+    <!-- Maintenance Cards -->
+    <ng-container *ngIf="personaService.currentPersona === 'maintenance'">
+      <div class="kpi-card" id="kpi-alerts">
+        <div class="kpi-info"><span class="kpi-label">Critical Alerts</span><h3 class="kpi-value">{{ stats.alerts }}</h3></div>
+        <div class="kpi-icon red">⚠️</div>
+      </div>
+      <div class="kpi-card" id="kpi-health">
+        <div class="kpi-info"><span class="kpi-label">Avg Machine Health</span><h3 class="kpi-value">{{ stats.avgHealth }}%</h3></div>
+        <div class="kpi-icon green">🛡️</div>
+      </div>
+    </ng-container>
+
+    <!-- Production Cards -->
+    <ng-container *ngIf="personaService.currentPersona === 'production' && analyticsData() as analytics">
+      <div class="kpi-card">
+        <div class="kpi-info"><span class="kpi-label">Availability (OEE)</span><h3 class="kpi-value text-blue">{{ analytics.availability }}%</h3></div>
+        <div class="kpi-icon blue">⚙️</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-info"><span class="kpi-label">MTBF</span><h3 class="kpi-value">{{ analytics.mtbf }}h</h3></div>
+        <div class="kpi-icon yellow">⏳</div>
+      </div>
+    </ng-container>
+
+    <!-- Executive Cards -->
+    <ng-container *ngIf="personaService.currentPersona === 'executive' && analyticsData() as analytics">
+      <div class="kpi-card">
+        <div class="kpi-info"><span class="kpi-label">Estimated ROI</span><h3 class="kpi-value text-green">${{ analytics.totalCostSavings | number }}</h3></div>
+        <div class="kpi-icon green">💰</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-info"><span class="kpi-label">Operational Risk</span><h3 class="kpi-value">Low</h3></div>
+        <div class="kpi-icon blue">📈</div>
+      </div>
+    </ng-container>
+
+    <div class="kpi-card" id="kpi-assets">
+      <div class="kpi-info"><span class="kpi-label">Total Assets</span><h3 class="kpi-value">{{ stats.total }}</h3></div>
+      <div class="kpi-icon gray">🏭</div>
+    </div>
+  </div>
+
+  <!-- Perspective Specific Content -->
+  <div class="dashboard-grid">
+    
+    <!-- Maintenance: Live Health & Alerts -->
+    <ng-container *ngIf="personaService.currentPersona === 'maintenance'">
+      <div class="grid-item wide">
+        <div class="item-header"><h4>Live Sensor Heartbeat (Vibration)</h4></div>
+        <div class="chart-container">
+          <highcharts-chart [Highcharts]="hc" [options]="liveChartOptions" [(update)]="updateFlag" style="width: 100%; height: 220px; display: block;"></highcharts-chart>
+        </div>
+      </div>
+      <div class="grid-item">
+        <div class="item-header"><h4>Urgent Maintenance</h4></div>
+        <div class="alert-list">
+          <div class="alert-item"><span class="severity critical">Critical</span><div class="alert-text"><strong>CNC-A</strong> - High Vibration<span>Action Required</span></div></div>
+          <div class="alert-item"><span class="severity warning">Warning</span><div class="alert-text"><strong>Robot-01</strong> - Temp Rise<span>Monitor closely</span></div></div>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- Production: Downtime & MTBF -->
+    <ng-container *ngIf="personaService.currentPersona === 'production'">
+      <div class="grid-item wide">
+        <div class="item-header"><h4>Weekly Availability Trends</h4></div>
+        <div class="chart-container">
+          <highcharts-chart [Highcharts]="hc" [options]="availabilityChartOptions" style="width: 100%; height: 260px; display: block;"></highcharts-chart>
+        </div>
+      </div>
+      <div class="grid-item">
+        <div class="item-header"><h4>Downtime Summary</h4></div>
+        <div class="summary-stat">
+          <div class="stat-row"><span>Scheduled Maintenance</span><strong>12h</strong></div>
+          <div class="stat-row"><span>Unscheduled Downtime</span><strong>4h</strong></div>
+          <div class="stat-row highlight"><span>System Uptime</span><strong>98.1%</strong></div>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- Executive: Financial ROI & Risk -->
+    <ng-container *ngIf="personaService.currentPersona === 'executive'">
+      <div class="grid-item wide">
+        <div class="item-header">
+          <h4>Predictive Cost Savings Breakdown</h4>
+          <button class="btn-export" (click)="exportReport()">Excel Export</button>
+        </div>
+        <div class="chart-container">
+          <highcharts-chart [Highcharts]="hc" [options]="roiChartOptions" style="width: 100%; height: 260px; display: block;"></highcharts-chart>
+        </div>
+      </div>
+      <div class="grid-item">
+        <div class="item-header"><h4>Strategic Impact</h4></div>
+        <div class="impact-card">
+          <p class="impact-text">By switching to predictive scheduling, we've increased overall factory throughput by <strong>12%</strong> this quarter.</p>
+          <div class="impact-stat">
+            <span>Avoided Failure Cost</span>
+            <strong>$15,400</strong>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- Historical Audit Log (Visible to Managers/Executives) -->
+    <div class="grid-item wide full-width" *ngIf="personaService.currentPersona !== 'maintenance'">
+      <div class="item-header"><h4>Historical Downtime Audit Log</h4></div>
+      <div class="audit-table-wrapper">
+        <table class="audit-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Equipment</th>
+              <th>Start Time</th>
+              <th>Reason</th>
+              <th>Impact ($)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let record of history$ | async">
+              <td>#{{ record.id }}</td>
+              <td>{{ record.equipmentName }}</td>
+              <td>{{ record.startTime | date:'short' }}</td>
+              <td><span class="reason-tag">{{ record.reason }}</span></td>
+              <td class="impact-val">${{ record.costImpact | number }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Alert Sidebar -->
+  <lib-alert-sidebar [isOpen]="sidebarOpen" (close)="toggleSidebar()"></lib-alert-sidebar>
+</div>

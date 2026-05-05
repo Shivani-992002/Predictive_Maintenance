@@ -1,0 +1,33 @@
+.analytics-wrapper {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.analytics-header {
+  margin-bottom: 2.5rem;
+}
+
+.analytics-header h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #f8fafc;
+  margin-bottom: 0.25rem;
+}
+
+.analytics-header p {
+  color: #64748b;
+  font-size: 0.875rem;
+}
+
+.chart-container {
+  background: #1e293b;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 20px;
+  padding: 2rem;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2);
+}
+
+::ng-deep .highcharts-container {
+  border-radius: 12px;
+  overflow: hidden;
+}

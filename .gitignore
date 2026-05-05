@@ -1,0 +1,21 @@
+# System Files
+.DS_Store
+
+# IDE Settings
+.idea/
+.vscode/
+*.iml
+
+# Node/Nx (Frontend)
+node_modules/
+dist/
+tmp/
+.nx/cache/
+
+# Maven (Backend)
+target/
+*.jar
+*.war
+
+# Environment variables
+.env

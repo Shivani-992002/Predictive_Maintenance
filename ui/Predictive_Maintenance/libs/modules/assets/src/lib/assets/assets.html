@@ -1,0 +1,71 @@
+<div class="assets-wrapper">
+  <header class="assets-header">
+    <div class="header-left">
+      <h2>Asset Inventory</h2>
+      <p>Managing {{ (assets$ | async)?.length }} enterprise assets across the facility</p>
+    </div>
+    <div class="header-right">
+      <div class="action-group">
+        <!-- Hidden file input for bulk import -->
+        <input type="file" #fileInput (change)="onFileSelected($event)" accept=".csv" style="display: none;">
+        <button class="btn-import" (click)="fileInput.click()">
+          <span class="icon">📥</span> Import Assets (CSV)
+        </button>
+        <button class="btn-primary">
+          <span class="icon">➕</span> Add Machine
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="assets-grid" *ngIf="assets$ | async as assets">
+    <div class="asset-card" *ngFor="let asset of assets">
+      <div class="card-status-bar" [ngClass]="getStatusClass(asset.currentStatus)"></div>
+      
+      <div class="card-header">
+        <div class="asset-id">#{{ asset.equipmentId }}</div>
+        <div class="asset-badges">
+          <span class="status-badge" [ngClass]="getStatusClass(asset.currentStatus)">{{ asset.currentStatus }}</span>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <h3 class="asset-name">{{ asset.name }}</h3>
+        <p class="asset-model">{{ asset.manufacturer }} - {{ asset.type }}</p>
+        
+        <div class="asset-health" *ngIf="asset.healthScore">
+          <div class="health-meta">
+            <span>Health Score</span>
+            <span class="health-val">{{ asset.healthScore }}%</span>
+          </div>
+          <div class="health-bar-bg">
+            <div class="health-bar-fill" [style.width.%]="asset.healthScore" [ngClass]="getStatusClass(asset.currentStatus)"></div>
+          </div>
+        </div>
+
+        <div class="asset-stats">
+          <div class="stat-item">
+            <label>Location</label>
+            <span>{{ asset.location }}</span>
+          </div>
+          <div class="stat-item">
+            <label>Serial</label>
+            <span>SN-{{ asset.equipmentId }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-footer">
+        <button class="btn-text">View Telemetry</button>
+        <button class="btn-action" (click)="configureAsset(asset)">Config</button>
+      </div>
+    </div>
+  </div>
+
+  <lib-threshold-modal 
+    *ngIf="showModal && selectedSensor"
+    [sensor]="selectedSensor"
+    (close)="showModal = false"
+    (updated)="refreshAssets()">
+  </lib-threshold-modal>
+</div>

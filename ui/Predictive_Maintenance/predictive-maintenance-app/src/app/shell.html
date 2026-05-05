@@ -1,0 +1,68 @@
+<div class="shell-container">
+  <!-- Sidebar Navigation -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="logo-circle">PM</div>
+      <span class="logo-text">Predictive AI</span>
+    </div>
+    
+    <nav class="sidebar-nav">
+      <a class="nav-item" routerLink="/dashboard" routerLinkActive="active" id="nav-dashboard">
+        <span class="icon">📊</span>
+        <span class="label">Dashboard</span>
+      </a>
+      <a class="nav-item" routerLink="/assets" routerLinkActive="active" id="nav-assets">
+        <span class="icon">🏭</span>
+        <span class="label">Assets</span>
+      </a>
+      <a class="nav-item" routerLink="/alerts" routerLinkActive="active" id="nav-alerts">
+        <span class="icon">🔔</span>
+        <span class="label">Alerts</span>
+      </a>
+      <a class="nav-item" routerLink="/analytics" routerLinkActive="active" id="nav-analytics">
+        <span class="icon">📈</span>
+        <span class="label">Analytics</span>
+      </a>
+    </nav>
+    
+    <div class="sidebar-footer">
+      <a class="nav-item" id="nav-settings">
+        <span class="icon">⚙️</span>
+        <span class="label">Settings</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <main class="main-layout">
+    <header class="top-bar">
+      <div class="search-box">
+        <input type="text" placeholder="Search equipment ID..." id="search-input">
+      </div>
+      
+      <div class="top-bar-actions">
+        <button class="icon-btn" id="notif-btn">
+          <span class="icon">🔔</span>
+          <span class="badge">3</span>
+        </button>
+        <div class="user-profile">
+          <div class="user-avatar-group">
+            <div class="user-avatar">{{ user?.username?.substring(0, 1).toUpperCase() || 'U' }}</div>
+            <div class="user-info">
+              <span class="user-name">{{ user?.username || 'User' }}</span>
+              <span class="user-role">{{ user?.roles?.[0] || 'Member' }}</span>
+            </div>
+          </div>
+          <button class="logout-btn" (click)="logout()" title="Logout">
+            <span class="logout-label">Sign Out</span>
+            <span class="logout-icon">🚪</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <section class="content-viewport">
+      <router-outlet></router-outlet>
+    </section>
+  </main>
+</div>
